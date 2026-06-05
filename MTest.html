@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار فن الدراما الشامل | Art of Drama Quiz</title>
+    <!-- استيراد الخطوط -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #1e3a8a; /* أزرق داكن أنيق */
+            --primary-light: #3b82f6;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --correct-text: #166534;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --wrong-text: #991b1b;
+            --disabled-bg: #f9fafb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .en-font {
+            font-family: 'Poppins', sans-serif !important;
+            direction: ltr;
+            text-align: left;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 3rem 1rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1rem 3rem 1rem;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 0.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 1rem;
+            z-index: 100;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-light);
+            color: white;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Score Board */
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 1rem 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            border: 2px solid #e5e7eb;
+        }
+
+        .score-value {
+            background: var(--primary);
+            color: white;
+            padding: 0.2rem 1rem;
+            border-radius: 20px;
+            font-size: 1.5rem;
+        }
+
+        /* Questions */
+        .quiz-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .quiz-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid #e5e7eb;
+            transition: transform 0.2s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: var(--card-bg);
+            font-family: inherit;
+            font-size: 1.1rem;
+            text-align: right;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .en-font .option-btn {
+            text-align: left;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            border-color: var(--primary-light);
+            background-color: #eff6ff;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            animation: pulseCorrect 0.4s ease;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+            animation: shake 0.4s ease;
+        }
+
+        .option-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        @keyframes pulseCorrect {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            header h1 { font-size: 2rem; }
+            .question-text { font-size: 1.1rem; }
+            .option-btn { font-size: 1rem; padding: 0.8rem 1rem; }
+            .score-board { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>فن الدراما - Art of Drama</h1>
+        <p>اختبار شامل (100 سؤال) مطابق لامتحانات العام الماضي</p>
+    </header>
+
+    <div class="container">
+        <!-- أزرار التبديل بين القسمين -->
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('arabic')">الجزء الأول (د. حامد شعبان)</button>
+            <button class="tab-btn en-font" onclick="switchTab('english')">Part II (Dr. Aml Ibrahim)</button>
+        </div>
+
+        <!-- القسم العربي -->
+        <div id="arabic-section" class="quiz-section active">
+            <div class="score-board">
+                <span>نقاط الجزء العربي:</span>
+                <span class="score-value"><span id="ar-score">0</span> / 50</span>
+            </div>
+            <div id="ar-questions-container"></div>
+        </div>
+
+        <!-- القسم الإنجليزي -->
+        <div id="english-section" class="quiz-section en-font">
+            <div class="score-board">
+                <span>English Section Score:</span>
+                <span class="score-value"><span id="en-score">0</span> / 50</span>
+            </div>
+            <div id="en-questions-container"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // أسئلة الجزء العربي (د. حامد شعبان) - 50 سؤال
+        // ==========================================
+        const arabicQuestions = [
+            { q: "1. من وجهة نظر إفلاطون، الدراما والشعر هما عبارة عن:", opts: ["محاكاة دقيقة للواقع تفيد المجتمع", "صورة من صورة، فهي زائفة ومضللة وتبتعد عن الحقيقة", "وسيلة لتطهير عواطف الجمهور", "أفضل وسيلة لتعليم القوانين للحراس"], ans: 1 },
+            { q: "2. وفقاً لإفلاطون، الفن يبتعد عن الحقيقة بـ:", opts: ["درجة واحدة", "درجتين", "ثلاث درجات", "أربع درجات"], ans: 2 },
+            { q: "3. اشترط إفلاطون على الشعراء لكي يعيشوا في جمهوريته أن يقوموا بـ:", opts: ["إثارة العواطف", "كتابة التراجيديا فقط", "تمجيد الأبطال لتمجيد القيم والأخلاق النافعة", "استخدام الكوميديا الراقية"], ans: 2 },
+            { q: "4. يرى أرسطو أن التراجيديا هي محاكاة لـ:", opts: ["فعل الشخصية، لا للشخصية ذاتها", "الطبيعة الجامدة", "الأفكار المجردة", "الشخصية ذاتها وليس أفعالها"], ans: 0 },
+            { q: "5. من أين نشأت الدراما في اليونان القديمة؟", opts: ["من مجالس الفلاسفة", "من الطقوس الوثنية للاحتفال بإله الخصب والنماء", "من المدارس العسكرية", "من المعابد الرومانية"], ans: 1 },
+            { q: "6. بطل المسرحيات الفرعونية الذي كان يرمز لعودة النماء والخصب بعد الممات هو:", opts: ["رع", "ست", "أوزوريس", "آمون"], ans: 2 },
+            { q: "7. الأسطورة المشابهة لأوزوريس والتي انتشرت في سوريا وبابل هي أسطورة:", opts: ["عشتار و تموز", "جلجامش وإنكيدو", "إيزيس وأوزوريس", "أبولو ودافني"], ans: 0 },
+            { q: "8. كان المسرح اليوناني مرتبطاً بالاحتفالات الدينية الخاصة بالإله:", opts: ["زيوس", "ديونيزيوس", "بوسيدون", "هيرميس"], ans: 1 },
+            { q: "9. وفقاً لتعريف أرسطو للمأساة (التراجيديا)، يجب أن تحقق المأساة (التطهير - Catharsis) من خلال:", opts: ["الضحك والسخرية", "الشفقة والخوف", "الغضب والتمرد", "الملل واللامبالاة"], ans: 1 },
+            { q: "10. كلمة (Tragedy) تتكون من مقطعين 'تراجوس' و 'ديا'، وتعني كلمة تراجوس:", opts: ["معزة", "بطل", "حزن", "أغنية"], ans: 0 },
+            { q: "11. الجزء من التراجيديا الذي يسبق دخول الجوقة ويلقيه ممثل واحد لتوضيح أحداث المسرحية يسمى:", opts: ["المدخل (Parodos)", "الفاصل الكورالي (Stasimon)", "المقدمة (Prologos)", "المخرج (Exodos)"], ans: 2 },
+            { q: "12. المشهد التمثيلي في التراجيديا اليونانية والذي يتحاور فيه الممثلون يسمى:", opts: ["بارودوس", "ابيسوديون (Episodion)", "ستاسيمون", "كوموس"], ans: 1 },
+            { q: "13. الجزء الأخير من التراجيديا اليونانية والذي تخرج أثناءه الجوقة من الأوركسترا يسمى:", opts: ["Prologos", "Parodos", "Exodos", "Stasimon"], ans: 2 },
+            { q: "14. الكوميديا التي تستخدم النكات الجسدية وأحياناً الخارجة عن الأدب تسمى:", opts: ["الكوميديا الراقية", "كوميديا الأفكار", "الكوميديا الرديئة", "الكوميديا الرومانسية"], ans: 2 },
+            { q: "15. مسرحية 'أهمية أن تكون جاداً' لأوسكار وايلد تعتبر مثالاً على:", opts: ["كوميديا الأفكار", "كوميديا السلوكيات", "الكوميديا الرومانسية", "الكوميديا العاطفية"], ans: 1 },
+            { q: "16. مسرحيات جورج برنارد شو مثل 'السلاح والرجل' تنتمي إلى:", opts: ["الكوميديا الرديئة", "الكوميديا الرومانسية", "كوميديا الأفكار", "الكوميديا العاطفية"], ans: 2 },
+            { q: "17. أول من أدخل الممثل الأول ليتبادل الحوار مع قائد الفرقة في اليونان القديمة هو:", opts: ["إسخيلوس", "سوفوكليس", "يوربيديس", "ثيثبيس (Thespis)"], ans: 3 },
+            { q: "18. يطلق عليه 'أبو التراجيديا' وهو من أضاف الشخصية (الممثل) الثانية لتكوين الصراع:", opts: ["اسخيلوس (Aeschylus)", "سوفوكليس", "ثيثبيس", "يوربيديس"], ans: 0 },
+            { q: "19. الشاعر اليوناني الذي أضاف الممثل الثالث وأول من أدخل المنظر الملون هو:", opts: ["اسخيلوس", "يوربيديس", "سوفوكليس (Sophocles)", "ثيثبيس"], ans: 2 },
+            { q: "20. الشاعر الذي أعطى للبطل أبعاداً إنسانية وواقعية وركز على الدوافع الداخلية هو:", opts: ["سوفوكليس", "يوربيديس (Euripides)", "اسخيلوس", "أرسطو"], ans: 1 },
+            { q: "21. حلبة الرقص والمكان المستدير الذي تؤدي عليه الجوقة رقصاتها في المسرح اليوناني هو:", opts: ["الاسكيني (Skene)", "الأوركسترا (Orchestra)", "الثياترون (Theatron)", "البروسكينيون (Proskenion)"], ans: 1 },
+            { q: "22. الكلمتان 'ثياترون Theatron' و 'الكويلون Koilon' تستخدمان لوصف:", opts: ["مكان جلوس المشاهدين (الجمهور)", "غرفة تبديل الملابس", "المذبح في المنتصف", "خشبة المسرح الخلفية"], ans: 0 },
+            { q: "23. خيمة من القماش (ثم بناء حجري) تستخدم كمقصورة للممثلين وتمثل واجهة المشهد:", opts: ["الاسكيني (Skene)", "الأوركسترا", "اللوجيون", "الثياترون"], ans: 0 },
+            { q: "24. القسم الأمامي من خشبة المسرح والقريب جداً من الجمهور يطلق عليه:", opts: ["Up stage", "Down stage", "Off stage", "Auditorium"], ans: 1 },
+            { q: "25. المكان الذي ينتظر فيه الممثلون أجزاءهم غير الصالحة للعرض ويجلس فيه الملقن:", opts: ["القاعة", "أسفل المسرح", "خارج المسرح (Off Stage)", "أعلى المسرح"], ans: 2 },
+            { q: "26. الشخص المسؤول عن المسائل الإدارية التي تتعلق بتمويل المسرحية وإنشائها:", opts: ["المخرج", "المنتج", "الملقن", "قائد الجوقة"], ans: 1 },
+            { q: "27. مسرحيات الفصل الواحد، ومسرحيات شكسبير، وغيرها، تتكون الحبكة فيها من:", opts: ["عرض، تصاعد (ذروة)، خاتمة", "مقدمة ومخرج فقط", "حبكة فرعية دون حبكة رئيسية", "نهاية مفتوحة دائماً"], ans: 0 },
+            { q: "28. الشخصيات التي تخضع لتغيير ملحوظ وتتطور مع الأحداث تسمى:", opts: ["شخصيات مسطحة", "شخصيات فرعية", "شخصيات قابلة للتطوير (دائرية)", "الكومبارس"], ans: 2 },
+            { q: "29. شخصيات لا تتغير بتغير الأحداث ولا نعرف الكثير عنها (مثل ليرتس وهوراشيو):", opts: ["شخصيات قابلة للتطوير", "شخصيات رئيسية", "شخصيات دائرية", "شخصيات مسطحة"], ans: 3 },
+            { q: "30. 'الدراما الذهنية' (Closet drama) مثل مسرحية شمشون المناضل لجون ميلتون هي:", opts: ["مسرحية تناسب القراءة بدلاً من الأداء المباشر", "مسرحية للأطفال فقط", "تراجيديا يونانية قديمة", "نوع من أنواع كوميديا السلوكيات"], ans: 0 },
+            { q: "31. خطاب موجه إلى الجمهور أو إلى شخصية أخرى بينما لا تسمعه باقي الشخصيات، ويكشف عن خطط سرية:", opts: ["المونولوج (Monologue)", "المناجاة الجانبية (Aside)", "الحوار (Dialogue)", "التطهير"], ans: 1 },
+            { q: "32. شخص يتحدث فيها لوحده على المسرح دون أن يخاطب أحداً، والجمهور يسمعه بينما الممثلون الآخرون (إن وجدوا) لا يستطيعون سماع ما يقول:", opts: ["المونولوج", "المناجاة الجانبية", "الحوار", "الاستعراض"], ans: 0 },
+            { q: "33. الممثل في المسرح اليوناني القديم أُطلق عليه اسم 'منافق' لأنه:", opts: ["كان يكذب على الجمهور", "يدعي أنه شخص آخر ويرتدي قناعاً", "كان يسرق أموال المسرح", "يغير نهاية المسرحية"], ans: 1 },
+            { q: "34. تدهورت الدراما في أوروبا بعد انتهاء الإمبراطورية الرومانية الغربية، ثم ظهرت مرة أخرى في القرن الثالث عشر عبر:", opts: ["النقابات التجارية", "الكهنة والكنيسة المسيحية", "العبيد", "النبلاء فقط"], ans: 1 },
+            { q: "35. مسرحيات دينية تستمد موضوعاتها من قصص الكتاب المقدس ومعجزات القديسين تسمى:", opts: ["مسرحيات الغموض (Mystery)", "مسرحيات الأخلاق (Morality)", "مسرحيات المعجزات (Miracle)", "الكوميديا الراقية"], ans: 2 },
+            { q: "36. مصطلح (Mystery Plays) مسرحيات الغموض كان يعني:", opts: ["مسرحيات الجريمة", "مسرحيات أرباب الحرف والنقابات التجارية", "المسرحيات السحرية", "المسرحيات الذهنية المكتوبة للقراءة"], ans: 1 },
+            { q: "37. مسرحيات الغموض كانت تُعرض على:", opts: ["مسرح خشبي ثابت", "عربات يمكن رسمها والتنقل بها في أنحاء المدينة", "داخل الكنيسة فقط", "في المعابد اليونانية"], ans: 1 },
+            { q: "38. تهدف إلى دعم الفضائل ومحاربة الرذائل بتحويل الأفكار المجردة (كالصداقة والموت) لشخصيات تتحرك:", opts: ["مسرحيات المعجزات", "مسرحيات الأخلاق (Morality plays)", "مسرحيات الغموض", "التراجيديا الكلاسيكية"], ans: 1 },
+            { q: "39. مسرحية 'كل رجل' (Everyman) هي المثال الأشهر على:", opts: ["مسرحيات الغموض", "التراجيديا الشكسبيرية", "مسرحيات الأخلاق", "الكوميديا الرديئة"], ans: 2 },
+            { q: "40. في مسرحية Everyman، الشيء الوحيد الذي يتبع 'كل رجل' إلى القبر هو:", opts: ["ثروته", "أقاربه", "أعماله الصالحة (Good Deeds)", "قوته"], ans: 2 },
+            { q: "41. وفقاً لأسطورة أوزوريس وست، من الذي قام بجمع أشلاء أوزوريس ليعيده للحياة؟", opts: ["رع", "إيزيس", "حورس", "ست"], ans: 1 },
+            { q: "42. البداية الحقيقية للمسرح اليوناني (أنسنة الدراما) تمثلت في:", opts: ["الابتعاد عن التأليه والاقتراب من قضايا البشر وواقعهم", "التركيز فقط على قصص الآلهة", "منع الممثلين من ارتداء الأقنعة", "تحريم الكوميديا"], ans: 0 },
+            { q: "43. كان قائد فرقة الإنشاد (Choragus) في أعياد ديونيزيوس هو في الغالب:", opts: ["الملك نفسه", "الشاعر الذي يلقي الأشعار", "أحد الجمهور المتطوعين", "حارس المعبد"], ans: 1 },
+            { q: "44. في مهرجانات أثينا (الديونيزية)، كان يُطلب من كل شاعر مشارك أن يقدم:", opts: ["مسرحية كوميدية واحدة", "مسرحيتين تراجيديتين", "ثلاث مسرحيات مأساوية (تراجيديا) تليها مسرحية ساتير (رابعة خفيفة)", "مسرحية أخلاقية"], ans: 2 },
+            { q: "45. من مواصفات البطل التراجيدي عند أرسطو أن يكون:", opts: ["من الطبقة الدنيا", "أفضل من الجمهور في الجرأة والأخلاق (غالباً من النبلاء)", "شخصية كوميدية مضحكة", "إلهاً لا يخطئ أبداً"], ans: 1 },
+            { q: "46. المأساة (التراجيديا) تهتم بـ:", opts: ["الأفراد ذوي السمات الاستثنائية وغالباً تسمى بأسماء أبطالها مثل هاملت وأوديب", "سلوكيات الطبقة المتوسطة", "النكات الخارجة", "تمجيد الآلهة فقط"], ans: 0 },
+            { q: "47. مسرحيات شكسبير غالباً ما تحتوي على:", opts: ["حبكة واحدة بسيطة بدون شخصيات ثانوية", "مؤامرة رئيسية وحبكات فرعية تعمل بالتوازي وتؤثر ببعضها", "شخصيات مسطحة فقط لا تتطور", "نهاية بدون حل للمشكلة"], ans: 1 },
+            { q: "48. انتقال عرض 'مسرحية المعجزات' من الكنيسة إلى ساحة المدينة أدى إلى:", opts: ["تحريم المسرح", "خطوتين نحو علمنة الدراما وتحقيق استقلالها", "إلغاء الدراما تماماً", "عودة التراجيديا الإغريقية"], ans: 1 },
+            { q: "49. مسرحيات 'أهمية أن تكون جاداً' تعتبر كوميديا سلوكيات لأنها:", opts: ["تسخر من سلوكيات طبقة اجتماعية معينة ويكون مصدر الضحك تظاهر البطل بما لا يملكه", "تحتوي على نكات جسدية", "تعرض أفكاراً فلسفية معقدة", "تثير الدموع أكثر من الضحك"], ans: 0 },
+            { q: "50. أضاف إسخيلوس الممثل الثاني للدراما، ما النتيجة المباشرة لذلك؟", opts: ["إلغاء الكورس نهائياً", "إيجاد الصراع الدرامي المحتوم", "تلوين المنظر المسرحي", "إدخال الكوميديا"], ans: 1 }
+        ];
+
+        // ==========================================
+        // أسئلة الجزء الإنجليزي (Dr. Aml Ibrahim) - 50 سؤال
+        // ==========================================
+        const englishQuestions = [
+            { q: "1. According to the text, what springs from character and is a product of the characters' motivations and situations?", opts: ["The setting", "Action", "The audience's reaction", "Stage directions"], ans: 1 },
+            { q: "2. In Aristotle's Poetics, what was considered the chief element of drama ('the soul of tragedy')?", opts: ["Character", "Plot", "Spectacle", "Diction"], ans: 1 },
+            { q: "3. Classical drama tends to focus on what as a major driving force?", opts: ["Psychological complexity", "Symbolic representation", "Fate (like Oedipus against fate)", "Alienated individuals"], ans: 2 },
+            { q: "4. The conflict in Oedipus the King is most simply defined as one between:", opts: ["Man and fate", "Man and society", "Man and nature", "Two opposing families"], ans: 0 },
+            { q: "5. How are characters depicted in postmodern plays?", opts: ["Morally superior to earlier literature", "Stable and deeply developed", "Shaped entirely by religious forces", "Fragmented and alienated individuals"], ans: 3 },
+            { q: "6. Which playwright used the metaphor of 'special mirrors' to describe changing forms and techniques?", opts: ["William Shakespeare", "Henrik Ibsen", "Bertolt Brecht", "T.S. Eliot"], ans: 2 },
+            { q: "7. Which of the following best describes an episodic plot structure?", opts: ["Unfolds in a linear, cause-and-effect manner.", "Divided into distinct, loosely connected scenes spanning longer periods and multiple locations.", "Focuses on a single event tightly in one place.", "Told in reverse chronological order."], ans: 1 },
+            { q: "8. Climactic play structure typically features:", opts: ["An early point of attack", "A late point of attack (starting late in the story)", "Multiple subplots and locations", "Leaping across years and locales"], ans: 1 },
+            { q: "9. The gradual unfolding of background information in a climactic structure is called:", opts: ["Retrospective exposition", "Climax", "Denouement", "Episodic plot"], ans: 0 },
+            { q: "10. Which of the following plays is an example of a 'well-made play' (Climactic structure)?", opts: ["Hamlet", "King Lear", "Hedda Gabler", "Mother Courage"], ans: 2 },
+            { q: "11. Episodic play structure is commonly found in the works of:", opts: ["Sophocles", "William Shakespeare and Bertolt Brecht", "Henrik Ibsen", "Arthur Miller"], ans: 1 },
+            { q: "12. In Episodic structure, people are NOT perceived as victims of their past histories, but only of their:", opts: ["Present circumstances", "Religious beliefs", "Genetic makeup", "Social class"], ans: 0 },
+            { q: "13. What distinguishes an aside from other forms of speech in a play?", opts: ["Directed towards other characters", "A long dramatic speech revealing inner thoughts alone", "A short commentary revealing private opinions to the audience while others pretend not to hear", "A dialogue between two characters"], ans: 2 },
+            { q: "14. A dramatic speech which a character uses to reveal inner thoughts by speaking aloud to himself (alone on stage) is a(n):", opts: ["Aside", "Dialogue", "Soliloquy", "Prologue"], ans: 2 },
+            { q: "15. What is the major difference between a monologue and a soliloquy?", opts: ["Monologues are shorter.", "In a monologue, the speaker reveals thoughts to the audience or another character; a soliloquy is to himself alone.", "They are exactly the same.", "Soliloquies involve dialogue with others."], ans: 1 },
+            { q: "16. Martin Esslin called the play’s dialogue the:", opts: ["Nonverbal text", "Verbal text", "Subtext", "Stage direction"], ans: 1 },
+            { q: "17. What is considered 'Nonverbal Communication' in drama?", opts: ["The spoken dialogue", "The printed words on the page", "Facial expressions, gestures, silence, and body language", "The script's introduction"], ans: 2 },
+            { q: "18. What is the primary purpose of modern stage directions?", opts: ["To distract the audience", "To help the reader visualize the setting, characters' movements, and mood", "To provide a summary of the plot", "To describe the emotional reactions of the audience"], ans: 1 },
+            { q: "19. Salah Abdel Sabour was greatly influenced by which poet to write poetic drama?", opts: ["John Milton", "T.S. Eliot", "William Butler Yeats", "George Bernard Shaw"], ans: 1 },
+            { q: "20. The language in classical drama is typically:", opts: ["Naturalistic and everyday prose", "More elevated and formal, often using poetic structures", "Completely fragmented", "Only using non-verbal cues"], ans: 1 },
+            { q: "21. Classical plays often use the chorus to:", opts: ["Perform physical comedy", "Provide background music only", "Comment on the action or provide a moral framework", "Replace the main character"], ans: 2 },
+            { q: "22. The hero's journey in classical drama often involves:", opts: ["No conflict at all", "A tragic flaw that leads to their downfall", "A guaranteed happy ending", "Escaping the play's universe"], ans: 1 },
+            { q: "23. Both 'The Tragedy of Al-Hallaj' and 'Murder in the Cathedral' examine the concept of:", opts: ["Romantic love", "Comedy of manners", "Self-sacrifice and martyrdom", "Ancient Greek mythology"], ans: 2 },
+            { q: "24. Al-Hallaj’s tragic flaw seems to be his claim that:", opts: ["He wanted to be the Sultan", "He hated his followers", "'I am the truth and I was created in the image of God'", "He wanted to escape prison"], ans: 2 },
+            { q: "25. In Abdel Sabour's play, Al-Hallaj falls into a moral dilemma choosing between:", opts: ["Life and death", "The word and the sword", "Wealth and poverty", "Love and duty"], ans: 1 },
+            { q: "26. Al-Hallaj perceives the world as:", opts: ["A paradise", "A sick man in dire need of treatment", "A place of complete justice", "An illusion"], ans: 1 },
+            { q: "27. How many acts do each of T.S. Eliot's 'Murder in the Cathedral' and Abdel-Sabur's 'Ma'sat Al-Hallaj' have?", opts: ["One act", "Two acts", "Three acts", "Four acts"], ans: 1 },
+            { q: "28. What is the main event in 'Murder in the Cathedral'?", opts: ["The coronation of Thomas Becket", "The murder of Thomas Becket", "The imprisonment of the King", "The betrayal by the Chorus"], ans: 1 },
+            { q: "29. In T.S. Eliot's play, Thomas à Becket is offered worldly glory and power by:", opts: ["The Chorus", "Four tempters", "The priests", "The audience"], ans: 1 },
+            { q: "30. At the end of Part I in 'Murder in the Cathedral', Thomas realizes that the greatest treason is to:", opts: ["Rebel against the king", "Flee back to France", "Do the right deed for the wrong reason", "Ignore the tempters"], ans: 2 },
+            { q: "31. Eliot uses the shape and conventions of Greek tragedy in his play, such as:", opts: ["The use of a Chorus and nameless characters", "Multiple parallel subplots", "A happy resolution", "Comedic physical action"], ans: 0 },
+            { q: "32. Thematically, both Abdel Sabour's and Eliot's plays treat the conflict between:", opts: ["Science and magic", "The political institution and the religious one", "Fathers and sons", "Eastern and Western cultures"], ans: 1 },
+            { q: "33. Modernist poets, like Eliot and Abdel-Sabur, often see the world as:", opts: ["Perfectly rational", "Fragmented multiculturalism with meaningless life", "A utopia", "A purely historical record"], ans: 1 },
+            { q: "34. What was the charge against the historical figure Al-Hallaj in Baghdad in 922?", opts: ["Treason against the King of England", "Heresy", "Theft", "Failing to pay taxes"], ans: 1 },
+            { q: "35. Who killed Thomas Becket in 1170?", opts: ["The Chorus of Canterbury", "The priests", "Four knights at the bidding of King Henry II", "He committed suicide"], ans: 2 },
+            { q: "36. In Abdel-Sabur's play, why does Al-Hallaj refuse to escape from prison?", opts: ["He is physically unable", "He believes thinkers like him 'do not carry swords but words'", "He is waiting for a bribe", "He hates the outside world"], ans: 1 },
+            { q: "37. The first act of 'The Tragedy of Al-Hallaj' is called:", opts: ["The Sword", "The Execution", "The Word", "The Court"], ans: 2 },
+            { q: "38. What common feature do Arabic and English modernist poetry share, according to the text?", opts: ["Strict adherence to classical rhyme", "Complete avoidance of myth", "Intertextuality and use of new images, symbols and metaphors", "Writing only in prose"], ans: 2 },
+            { q: "39. True or False: Modern playwrights adhere strictly to the linear narrative form, with a clear beginning, middle, and end.", opts: ["True", "False (They employ non-linear and fragmented structures)"], ans: 1 },
+            { q: "40. Drama’s characters are images of active human beings. To be credible, their actions must be rooted in:", opts: ["Random choices", "Situation", "Only historical facts", "The stage lighting"], ans: 1 },
+            { q: "41. In 'The Tragedy of Al-Hallaj', the play opens with:", opts: ["A wedding", "The mutilated corpse of Al-Hallaj being displayed", "A political speech by the Sultan", "Al-Hallaj escaping prison"], ans: 1 },
+            { q: "42. The Chorus in Abdel Sabour's play includes:", opts: ["Kings and Queens", "A peasant, a merchant, and a mystic preacher", "Four tempters", "Roman soldiers"], ans: 1 },
+            { q: "43. In Eliot's play, the priests counsel Thomas to:", opts: ["Fight the King", "Flee back to France and protect him from martyrdom", "Surrender immediately", "Bribe the knights"], ans: 1 },
+            { q: "44. Thomas Becket preaches a sermon in an Interlude, arguing that a martyr is:", opts: ["Made by accident", "Merely one who dies for God", "One who allows himself to be 'the instrument of God' by God's will", "Seeking personal glory"], ans: 2 },
+            { q: "45. The second act of 'The Tragedy of Al-Hallaj' is called:", opts: ["The Trial", "Death", "The Escape", "The Return"], ans: 1 },
+            { q: "46. In the trial scene of Al-Hallaj, one judge describes him as:", opts: ["A hero of the people", "God's enemy", "A loyal servant to the Sultan", "An innocent man"], ans: 1 },
+            { q: "47. Both plays symbolize the moral destruction of the dramatists' countries by focusing on:", opts: ["Economic growth", "Political corruption, oppression, and injustice", "Technological advancements", "Romantic relationships"], ans: 1 },
+            { q: "48. Abdel-Sabur criticizes the Arabic totalitarian regimes and the alliance between:", opts: ["East and West", "The state and religion against opposition", "Poets and merchants", "Farmers and soldiers"], ans: 1 },
+            { q: "49. Which non-verbal code involves 'standing far apart' to indicate emotional distance?", opts: ["Facial Expressions", "Gestures", "Proxemics (space use)", "Silence"], ans: 2 },
+            { q: "50. T.S. Eliot and Salah Abdel-Sabur use poetic drama to explore:", opts: ["Comedy of manners", "Spiritual, philosophical themes and the theme of martyrdom", "Science fiction concepts", "Domestic everyday life purely"], ans: 1 }
+        ];
+
+        let arScore = 0;
+        let enScore = 0;
+
+        function switchTab(tabId) {
+            // تحديث الأزرار
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // تحديث الأقسام
+            document.querySelectorAll('.quiz-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(`${tabId}-section`).classList.add('active');
+        }
+
+        function renderQuestions(questions, containerId, lang) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = ''; // تفريغ الحاوية قبل الإضافة
+            
+            questions.forEach((qObj, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                
+                const qText = document.createElement('div');
+                qText.className = 'question-text';
+                qText.textContent = qObj.q;
+                card.appendChild(qText);
+                
+                const optionsGrid = document.createElement('div');
+                optionsGrid.className = 'options-grid';
+                
+                qObj.opts.forEach((optText, optIndex) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    
+                    // الحروف حسب اللغة
+                    const letter = lang === 'ar' ? ['أ) ', 'ب) ', 'ج) ', 'د) '][optIndex] : ['A) ', 'B) ', 'C) ', 'D) '][optIndex];
+                    
+                    btn.innerHTML = `<strong>${letter}</strong> ${optText}`;
+                    
+                    btn.onclick = () => handleAnswer(btn, optIndex, qObj.ans, optionsGrid, lang);
+                    optionsGrid.appendChild(btn);
+                });
+                
+                card.appendChild(optionsGrid);
+                container.appendChild(card);
+            });
+        }
+
+        function handleAnswer(clickedBtn, selectedIdx, correctIdx, grid, lang) {
+            // تعطيل جميع الأزرار في هذا السؤال لمنع الإجابة المتعددة
+            const buttons = grid.querySelectorAll('.option-btn');
+            if(buttons[0].classList.contains('disabled')) return; // تم الإجابة مسبقاً
+
+            buttons.forEach(btn => btn.classList.add('disabled'));
+            
+            if (selectedIdx === correctIdx) {
+                clickedBtn.classList.add('correct');
+                updateScore(lang);
+            } else {
+                clickedBtn.classList.add('wrong');
+                // إبراز الإجابة الصحيحة باللون الأخضر
+                buttons[correctIdx].classList.add('correct');
+            }
+        }
+
+        function updateScore(lang) {
+            if (lang === 'ar') {
+                arScore++;
+                document.getElementById('ar-score').textContent = arScore;
+            } else {
+                enScore++;
+                document.getElementById('en-score').textContent = enScore;
+            }
+        }
+
+        // تشغيل دوال الرسم عند تحميل الصفحة
+        window.onload = () => {
+            renderQuestions(arabicQuestions, 'ar-questions-container', 'ar');
+            renderQuestions(englishQuestions, 'en-questions-container', 'en');
+        };
+    </script>
+</body>
+</html>
